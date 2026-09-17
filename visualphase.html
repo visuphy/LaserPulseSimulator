@@ -17,9 +17,9 @@
 
     <h1>
       <div class="h1-title-group">
-        <span class="h1-title">Laser Pulse Simulator (Qualitative)</span>
+        <span class="h1-title">Laser Pulse Simulator</span>
         <div class="h1-copyright">
-          © 2025 <a href="https://github.com/visuphy" target="_blank" title="Visit VisuPhy on GitHub">VisuPhy</a>
+          © <span id="copyrightYear"></span> <a href="https://github.com/visuphy" target="_blank" title="Visit VisuPhy on GitHub">VisuPhy</a>
         </div>
         </div>
       <div class="h1-info">
@@ -48,7 +48,7 @@
         <div class="info-item">
           <span class="info-label">Other Contributors</span>
           <div class="info-content">
-            <a href="" target="_blank">none</a>
+            <span class="info-none">none</span>
           </div>
         </div>
       </div>
@@ -58,7 +58,7 @@
         <div class="controls">
             
             <div class="plot-container">
-                <h3>Spectrum S(ω) & Spectral Phase Φ(ω)</h3>
+                <h3>Spectrum &amp; spectral phase</h3>
                 <canvas id="spectrumChart"></canvas>
                 <div class="checkbox-group">
                     <input type="checkbox" id="showSpectralPhase" checked>
@@ -68,27 +68,27 @@
                     <label><input type="radio" name="spectrumMode" value="gaussian" id="gaussianModeRadio" checked> Gaussian S(ω)</label>
                     <label><input type="radio" name="spectrumMode" value="custom" id="customModeRadio"> Custom S(ω)</label>
                 </div>
-                <small id="customSpectrumHelpText" style="display: none; text-align: center; margin-top: 10px; margin-bottom: 5px; font-size:0.85em; color:#555;">
-                    Move the red dots up and down to adjust S(ω) shape.
+                <small id="customSpectrumHelpText" class="plot-note" hidden>
+                    Drag the red points to shape a smooth spectral intensity S(ω).
                 </small>
             </div>
 
             <h2>Controls</h2>
             <div class="slider-columns-container">
-                <div class="slider-column"> <div class="slider-group" id="omega0SliderGroup"> <label for="omega0" id="omega0_label">Central Frequency (ω₀):</label>
+                <div class="slider-column"> <div class="slider-group" id="omega0SliderGroup"> <label for="omega0" id="omega0_label">Central angular frequency ω₀</label>
                         <div class="slider-input-wrapper">
-                            <input type="range" id="omega0" min="0.1" max="10" value="5" step="0.1"> <input type="number" id="omega0_val" min="0.1" max="10" value="5" step="0.1">
+                            <input type="range" id="omega0" min="1" max="12" value="5" step="any"> <input type="number" id="omega0_val" min="1" max="12" value="5" step="any" aria-label="Central angular frequency value">
                         </div>
-                        <div class="checkbox-group-inline" style="margin-top: 5px;"> <input type="checkbox" id="autoOmega0Custom" checked>
+                        <div class="checkbox-group-inline" id="autoOmega0Group" hidden> <input type="checkbox" id="autoOmega0Custom" checked>
                             <label for="autoOmega0Custom" style="font-size: 0.85em; font-weight: normal;">Auto-calculate from S(ω)</label>
                         </div>
-                        <small id="omega0_custom_note" style="display:none; font-size:0.8em; color:#555;">Note: ω₀ sets phase reference. Uncheck "Auto-calculate" for manual input.</small>
+                        <small id="omega0_custom_note" hidden>ω₀ sets the phase reference. Uncheck "Auto-calculate" for manual input.</small>
                     </div>
 
-                    <button id="resetCustomSpectrumButton" style="display:none; margin-top: 10px; margin-bottom: 15px; width: 100%;">Reset Custom Spectrum to Zero</button>
+                    <button id="resetCustomSpectrumButton" hidden>Reset Custom Spectrum to Zero</button>
                     
                     <div id="gaussianControls"> <div class="slider-group">
-                            <label for="delta_omega">Spectral Bandwidth (Δω - FWHM):</label>
+                            <label for="delta_omega">Spectral intensity bandwidth (Δω, FWHM):</label>
                             <div class="slider-input-wrapper">
                                 <input type="range" id="delta_omega" min="0.2" max="5" value="2" step="0.1">
                                 <input type="number" id="delta_omega_val" min="0.2" max="5" value="2" step="0.1">
@@ -98,68 +98,118 @@
 
                     </div>
 
-                <div class="slider-column"> <h3>Spectral Phase Coefficients:</h3>
-                    <p>Phase Φ(ω) = c₀ + c₁(ω-ω₀) + ½ c₂(ω-ω₀)² + ⅙ c₃(ω-ω₀)³</p>
+                <div class="slider-column phase-controls"> <h3>Spectral phase coefficients</h3>
+                    <p class="phase-formula"><span>Φ(ω) = c₀ + c₁δω</span><span>+ ½c₂δω² + ⅙c₃δω³</span></p>
+                    <p class="phase-reference">Here δω = ω − ω₀.</p>
+                    <div class="phase-grid">
                     <div class="slider-group">
-                        <label for="phi0">Constant term c₀ (Constant):</label>
+                        <label for="phi0">c₀ · Constant phase</label>
                         <div class="slider-input-wrapper">
                             <input type="range" id="phi0" min="-6.3" max="6.3" value="0" step="0.1">
                             <input type="number" id="phi0_val" min="-6.3" max="6.3" value="0" step="0.1">
                         </div>
                     </div>
                     <div class="slider-group">
-                        <label for="phi1">Linear term c₁ (Group Delay):</label> 
+                        <label for="phi1">c₁ · Group delay</label>
                         <div class="slider-input-wrapper">
                             <input type="range" id="phi1" min="-5" max="5" value="0" step="0.1">
                             <input type="number" id="phi1_val" min="-5" max="5" value="0" step="0.1">
                         </div>
                     </div>
                     <div class="slider-group">
-                        <label for="phi2">Quadratic term c₂ (GDD):</label> 
+                        <label for="phi2">c₂ · GDD</label>
                         <div class="slider-input-wrapper">
                             <input type="range" id="phi2" min="-4" max="4" value="0" step="0.1"> 
                             <input type="number" id="phi2_val" min="-4" max="4" value="0" step="0.1"> 
                         </div>
                     </div>
                     <div class="slider-group">
-                        <label for="phi3">Cubic term c₃ (TOD):</label> 
+                        <label for="phi3">c₃ · TOD</label>
                         <div class="slider-input-wrapper">
                             <input type="range" id="phi3" min="-12" max="12" value="0" step="0.2"> 
-                            <input type="number" id="phi3_val" min="-12" max="12" value="0" step="0.2"> 
+                            <input type="number" id="phi3_val" min="-12" max="12" value="0" step="0.2">
                         </div>
+                    </div>
                     </div>
                 </div>
             </div>
+            <form id="axisControls" class="axis-controls" novalidate>
+                <div class="panel-heading">
+                    <h3>Plot limits</h3>
+                    <label class="auto-time-toggle"><input id="autoTimeLimits" type="checkbox" checked> Auto time</label>
+                </div>
+                <div class="axis-grid">
+                    <span></span><span class="axis-column-label">Minimum</span><span class="axis-column-label">Maximum</span>
+                    <span class="axis-symbol" title="Angular frequency">ω</span>
+                    <input id="omegaMin" aria-label="Minimum angular frequency" type="number" min="0" step="any" value="1" required>
+                    <input id="omegaMax" aria-label="Maximum angular frequency" type="number" min="0" step="any" value="12" required>
+                    <span class="axis-symbol" title="Time, shared by all time plots">t</span>
+                    <input id="timeMin" aria-label="Minimum time" type="number" step="any" value="-20" required>
+                    <input id="timeMax" aria-label="Maximum time" type="number" step="any" value="20" required>
+                </div>
+                <div class="axis-actions">
+                    <button type="submit">Apply</button>
+                    <button type="button" id="fitSpectrum">Fit spectrum</button>
+                    <button type="button" id="resetAxes">Reset</button>
+                </div>
+                <p id="axisError" class="error-message" role="alert"></p>
+                <p id="timeLimitsHint" class="plot-note">Fits the pulse when frequency limits or ω₀ change; other controls keep this view fixed.</p>
+            </form>
+            <p id="calculationStatus" class="calculation-status" role="status" aria-live="polite"></p>
+            <details class="calculation-details">
+                <summary>How the pulse is calculated</summary>
+                <p>A(ω) = √S(ω). The complex field is F(t) = ∫ A(ω) exp[iΦ(ω) − iωt] dω / (2π), over nonnegative angular frequencies. E(t) = Re F(t).</p>
+                <p>The numerical sum includes amplitudes down to 0.01% of the spectral peak. Seven illustrative waves span the intensity FWHM; custom spectra use the outermost half-maximum crossings.</p>
+                <p>Custom spectra use a smooth cubic curve through the control points. The same curve determines the spectrum, centroid, FWHM, and pulse calculation.</p>
+                <p>Pulse intensity is proportional to |F(t)|². The optional E(t)² trace shows carrier oscillations; its cycle average is |F(t)|² / 2 for a slowly varying envelope. Units and the overall intensity scale are arbitrary.</p>
+                <p>ω<sub>inst</sub>(t) = −Im[F′(t) / F(t)]. Frequency is hidden below 10<sup>−6</sup> of the transform-limited peak intensity, where the field phase becomes unreliable.</p>
+            </details>
         </div>
 
         <div class="plots">
-            <div class="plot-container">
-                <h3>Individual Cosine Waves: A(ω)cos(Φ(ω) - ωt)</h3>
+            <div class="plot-container individual-waves">
+                <h3>Individual cosine waves <span class="plot-formula">A(ω) cos[Φ(ω) − ωt]</span></h3>
                 <canvas id="individualCosinesChart"></canvas>
+                <p class="plot-note">Seven waves across the FWHM. Arrows indicate the rest of the spectrum.</p>
                 <div class="checkbox-group">
-                    <input type="checkbox" id="showPeakConnector" unchecked>
+                    <input type="checkbox" id="showPeakConnector">
                     <label for="showPeakConnector">Show Peak Connector Line</label>
                 </div>
             </div>
             <div class="plot-container">
-                <h3>Sum of Cosine Waves E(t)</h3>
+                <h3>Electric field E(t) <span class="plot-formula">Sum of the waves</span></h3>
                 <canvas id="sumCosinesChart"></canvas>
-                <div class="checkbox-group">
+                <div class="checkbox-group plot-action-row">
                     <input type="checkbox" id="showEnvelopeE" checked>
                     <label for="showEnvelopeE">Show E(t) Envelope</label>
+                    <button type="button" id="fitTime" class="icon-button" aria-label="Fit the time axis around the pulse" title="Fit the shared time axis around the pulse">
+                        <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" focusable="false"
+                             fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M6 2.5H2.5V6"/><path d="M10 2.5H13.5V6"/>
+                            <path d="M6 13.5H2.5V10"/><path d="M10 13.5H13.5V10"/>
+                        </svg>
+                        <span>Fit</span>
+                    </button>
                 </div>
             </div>
             <div class="plot-container">
-                <h3>Sum Intensity I(t) ∝ E(t)²</h3>
+                <h3>Pulse intensity <span class="plot-formula">I(t) ∝ |F(t)|²</span></h3>
                 <canvas id="sumIntensityChart"></canvas>
+                <p class="plot-note" id="intensityWidth"></p>
                 <div class="checkbox-group">
-                    <input type="checkbox" id="showEnvelopeI" checked>
-                    <label for="showEnvelopeI">Show I(t) Envelope</label>
+                    <input type="checkbox" id="showFieldSquared">
+                    <label for="showFieldSquared">Also show instantaneous E(t)²</label>
                 </div>
+            </div>
+            <div class="plot-container">
+                <h3>Instantaneous angular frequency <span class="plot-formula">ω<sub>inst</sub>(t)</span></h3>
+                <canvas id="instantaneousFrequencyChart"></canvas>
+                <p class="plot-note">Frequency is shown where the pulse has appreciable intensity; gaps mark a weak or zero field.</p>
             </div>
         </div>
     </div>
 
+    <script src="pulse-math.js"></script>
     <script src="script.js"></script>
 
     <div id="footer-placeholder"></div>

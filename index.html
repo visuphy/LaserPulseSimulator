@@ -56,16 +56,16 @@
         <section class="description">
             <h2>About This Simulator</h2>
             <p>
-                This interactive tool qualitatively (arbitrary units) demonstrates how a laser pulse is formed from the superposition of continuous waves with different frequencies, amplitudes, and phases.
+                This interactive tool demonstrates how a laser pulse is formed from the superposition of continuous waves with different frequencies, amplitudes, and phases. The pulse is calculated by numerical integration of the spectrum, in arbitrary units.
             </p>
             <p>
-                Explore the relationship between the spectral amplitude S(ω), spectral phase Φ(ω), and the resulting temporal electric field E(t) and intensity I(t) of the pulse. You can choose a Gaussian spectrum or define a custom one.
+                Explore the relationship between spectral intensity S(ω), spectral amplitude A(ω) = √S(ω), spectral phase Φ(ω), and the resulting temporal electric field E(t) and pulse intensity I(t). You can choose a Gaussian spectrum or define a custom one.
             </p>
             <p>
-                Adjust parameters like central frequency (ω₀), spectral bandwidth (for Gaussian spectrum), and Taylor series coefficients for the spectral phase (Φ(ω) = c₀ + c₁(ω-ω₀) + c₂(ω-ω₀)² + c₃(ω-ω₀)³) to observe their impact on the pulse shape, position, and characteristics like chirp.
+                Adjust the central angular frequency (ω₀), spectral intensity bandwidth (FWHM), and spectral phase coefficients (Φ(ω) = c₀ + c₁(ω-ω₀) + ½c₂(ω-ω₀)² + ⅙c₃(ω-ω₀)³) to observe their impact on pulse shape, delay, and chirp.
             </p>
             <p>
-                Visualize individual cosine waves, their sum (the electric field), and the pulse intensity. This simulator is ideal for understanding concepts like group delay, group delay dispersion (GDD), and higher-order dispersion effects on ultrashort laser pulses.
+                View seven representative cosine waves across the spectral FWHM, together with their sum, pulse intensity, and instantaneous angular frequency. The pulse calculation uses thousands of weighted spectral samples, including the tails, independently of the seven displayed waves. Shape a smooth custom spectrum, enter parameter values beyond the initial slider ranges, and use automatic time limits to fit the pulse when the frequency limits or central frequency change.
             </p>
             <p>
                 We appreciate your feedback! If you encounter any issues or have suggestions for improvement, please report them on our <a href="https://github.com/visuphy/LaserPulseSimulator/issues" target="_blank" rel="noopener noreferrer">GitHub Issues page</a>.
