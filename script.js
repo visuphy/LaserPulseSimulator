@@ -16,6 +16,8 @@ let currentSpectrumMode = 'gaussian';
 let customSpectrumDataPoints = [];
 let pendingFrame = null;
 let lastAutoTimeFrequency = null;
+let connectorCycle = 0;
+let connectorTimeView = null;
 
 function readParameters() {
     const p = {
@@ -94,13 +96,18 @@ function updatePlots() {
         data: times.map(x => ({ x, y: wave.amplitude * Math.cos(wave.phase - wave.omega * x) - i * WAVE_OFFSET })),
         borderColor: WAVE_COLORS[i], borderWidth: 1.65
     }));
+    // Follow one crest, shared by all waves, so phase changes slide the connector smoothly.
+    // Only a new time view picks another: the crest nearest the group delay at ω₀.
+    const timeView = `${axes.timeMin},${axes.timeMax}`;
+    if (timeView !== connectorTimeView) {
+        connectorTimeView = timeView;
+        connectorCycle = Math.round((p.phi0 - p.center * p.phi1) / (2 * Math.PI));
+    }
     if (byId('showPeakConnector').checked) {
         const peaks = waves.map((wave, i) => {
             if (wave.omega === 0 || wave.amplitude === 0) return { x: axes.timeMin, y: null };
-            // Choose the carrier maximum nearest the group delay, only if visible.
-            const cycle = Math.round((wave.phase - wave.omega * p.phi1) / (2 * Math.PI));
-            const x = (wave.phase - 2 * Math.PI * cycle) / wave.omega;
-            return { x, y: x >= axes.timeMin && x <= axes.timeMax ? wave.amplitude - i * WAVE_OFFSET : null };
+            // Keep points outside the time view; the chart clips the line at its edges.
+            return { x: (wave.phase - 2 * Math.PI * connectorCycle) / wave.omega, y: wave.amplitude - i * WAVE_OFFSET };
         });
         charts.individualCosines.data.datasets.push({ label: 'Peak connector', data: peaks,
             borderColor: '#374151', borderDash: [4, 4], borderWidth: 1.2, pointRadius: 2 });
