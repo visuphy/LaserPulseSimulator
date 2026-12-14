@@ -42,7 +42,7 @@ The phase-derivative calculation follows the [instantaneous-frequency identity i
 
 ## Run and verify
 
-Open `visualphase.html` in a browser, or serve this directory with a static web server. Chart.js loads from its CDN. The shared `/header.css`, `/footer.css`, and `/layout.js` assets are supplied by the parent VisuPhy site and are optional for local simulation.
+Open `visualphase.html` in a browser, or serve this directory with a static web server. Chart.js is included in `vendor/`. The shared `/header.css`, `/footer.css`, `/layout.js`, and `/assets` files are supplied by the parent VisuPhy site and are optional for local simulation.
 
 The numerical tests require Node.js 18 or later and no installed packages:
 
